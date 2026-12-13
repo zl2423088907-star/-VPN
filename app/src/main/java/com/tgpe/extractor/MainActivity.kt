@@ -73,7 +73,7 @@ class MainActivity : Activity() {
         val parsed=mutableListOf<ProxyItem>()
         val pattern=Regex("(?:tg://proxy\\?[^\\s]+|https?://t\\.me/(?:proxy|socks)\\?[^\\s]+|socks5?://[^\\s]+)",RegexOption.IGNORE_CASE)
         pattern.findAll(decoded).forEach { match ->
-            val candidate=match.value.trimEnd(',', ';', ')', ']', '}', '"', '\\'')
+            val candidate=match.value.trimEnd(',', ';', ')', ']', '}')
             parse(candidate)?.let { parsed.add(it) }
         }
         var added=0
