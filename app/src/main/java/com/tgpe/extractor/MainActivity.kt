@@ -67,22 +67,24 @@ class MainActivity : Activity() {
         parsed.forEach { if(items.none { old->old.key()==it.key() }) { items.add(it); added++ } }
         save(); status.text="识别 "+parsed.size+" 条，新增 "+added+" 条（已去重）"; render()
     }
-    private fun parse(s:String):ProxyItem? = try {
-        val u=Uri.parse(s); val scheme=u.scheme?.lowercase()
-        if(scheme=="socks5" || scheme=="socks") {
-            val h=u.host ?: return null; val p=u.port
-            if(p !in 1..65535) return null
-            val info=u.userInfo.orEmpty()
-            ProxyItem("SOCKS5",h,p,info.substringBefore(':').takeIf { info.isNotEmpty() } ?: "",info.substringAfter(':',"").takeIf { info.contains(':') } ?: "",source=s)
-        } else {
-            val q=s.substringAfter('?', "")
-            val m=q.split('&').mapNotNull { part-> val a=part.split('=',limit=2); if(a.size==2) URLDecoder.decode(a[0],"UTF-8") to URLDecoder.decode(a[1],"UTF-8") else null }.toMap()
-            val h=m["server"] ?: return null; val p=m["port"]?.toIntOrNull() ?: return null
-            if(p !in 1..65535) return null
-            if(!m["secret"].isNullOrBlank()) ProxyItem("MTProto",h,p,secret=m["secret"]!!,source=s)
-            else ProxyItem("SOCKS5",h,p,m["user"].orEmpty(),m["pass"].orEmpty(),source=s)
-        }
-    } catch(e:Exception) { null }
+    private fun parse(s:String):ProxyItem? {
+        return try {
+            val u=Uri.parse(s); val scheme=u.scheme?.lowercase()
+            if(scheme=="socks5" || scheme=="socks") {
+                val h=u.host ?: return null; val p=u.port
+                if(p !in 1..65535) return null
+                val info=u.userInfo.orEmpty()
+                ProxyItem("SOCKS5",h,p,info.substringBefore(':').takeIf { info.isNotEmpty() } ?: "",info.substringAfter(':","").takeIf { info.contains(':') } ?: "",source=s)
+            } else {
+                val q=s.substringAfter('?', "")
+                val m=q.split('&').mapNotNull { part-> val a=part.split('=',limit=2); if(a.size==2) URLDecoder.decode(a[0],"UTF-8") to URLDecoder.decode(a[1],"UTF-8") else null }.toMap()
+                val h=m["server"] ?: return null; val p=m["port"]?.toIntOrNull() ?: return null
+                if(p !in 1..65535) return null
+                if(!m["secret"].isNullOrBlank()) ProxyItem("MTProto",h,p,secret=m["secret"]!!,source=s)
+                else ProxyItem("SOCKS5",h,p,m["user"].orEmpty(),m["pass"].orEmpty(),source=s)
+            }
+        } catch(e:Exception) { null }
+    }
     private fun render() {
         output.text=if(items.isEmpty()) "暂无代理。支持粘贴链接或从 Telegram 分享代理链接。" else items.mapIndexed { i,p ->
             (i+1).toString()+". ["+p.type+"] "+p.host+":"+p.port+
