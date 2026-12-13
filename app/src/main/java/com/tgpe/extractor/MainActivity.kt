@@ -71,7 +71,7 @@ class MainActivity : Activity() {
     private fun parseAndAdd(text:String) {
         val decoded=decodeInput(text)
         val parsed=mutableListOf<ProxyItem>()
-        val pattern=Regex("(?:tg://proxy\\?[^\\s]+|https?://t\\.me/proxy\\?[^\\s]+|socks5?://[^\\s]+)",RegexOption.IGNORE_CASE)
+        val pattern=Regex("(?:tg://proxy\\?[^\\s]+|https?://t\\.me/(?:proxy|socks)\\?[^\\s]+|socks5?://[^\\s]+)",RegexOption.IGNORE_CASE)
         pattern.findAll(decoded).forEach { match ->
             val candidate=match.value.trimEnd(',', ';', ')', ']', '}', '"', '\\'')
             parse(candidate)?.let { parsed.add(it) }
