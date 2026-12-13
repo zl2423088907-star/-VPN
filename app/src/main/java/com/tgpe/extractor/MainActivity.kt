@@ -59,13 +59,28 @@ class MainActivity : Activity() {
         if(i?.action==Intent.ACTION_SEND) i.getStringExtra(Intent.EXTRA_TEXT)?.let { input.setText(it); parseAndAdd(it) }
         i?.dataString?.let { input.setText(it); parseAndAdd(it) }
     }
+    private fun decodeInput(value:String):String {
+        var result=value.trim()
+        repeat(2) {
+            if (result.contains("%3A", true) || result.contains("%2F", true) || result.contains("%3F", true) || result.contains("%26", true)) {
+                result=try { URLDecoder.decode(result.replace("+","%2B"), "UTF-8") } catch (_:Exception) { result }
+            }
+        }
+        return result
+    }
     private fun parseAndAdd(text:String) {
+        val decoded=decodeInput(text)
         val parsed=mutableListOf<ProxyItem>()
-        Regex("(?:tg://proxy\\?[^\\s]+|https?://t\\.me/proxy\\?[^\\s]+|socks5?://[^\\s]+)",RegexOption.IGNORE_CASE)
-            .findAll(text).forEach { parse(it.value.trimEnd(',', ';', ')', ']'))?.let { parsed.add(it) } }
+        val pattern=Regex("(?:tg://proxy\\?[^\\s]+|https?://t\\.me/proxy\\?[^\\s]+|socks5?://[^\\s]+)",RegexOption.IGNORE_CASE)
+        pattern.findAll(decoded).forEach { match ->
+            val candidate=match.value.trimEnd(',', ';', ')', ']', '}', '"', '\\'')
+            parse(candidate)?.let { parsed.add(it) }
+        }
         var added=0
         parsed.forEach { if(items.none { old->old.key()==it.key() }) { items.add(it); added++ } }
-        save(); status.text="识别 "+parsed.size+" 条，新增 "+added+" 条（已去重）"; render()
+        save()
+        status.text=if(parsed.isEmpty()) "没有识别到代理链接。请粘贴完整的 t.me/proxy?…、tg://proxy?… 或 socks5://… 链接。" else "识别 "+parsed.size+" 条，新增 "+added+" 条（已去重）"
+        render()
     }
     private fun parse(s:String):ProxyItem? {
         return try {
