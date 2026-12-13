@@ -74,7 +74,7 @@ class MainActivity : Activity() {
                 val h=u.host ?: return null; val p=u.port
                 if(p !in 1..65535) return null
                 val info=u.userInfo.orEmpty()
-                ProxyItem("SOCKS5",h,p,info.substringBefore(':').takeIf { info.isNotEmpty() } ?: "",info.substringAfter(':","").takeIf { info.contains(':') } ?: "",source=s)
+                ProxyItem("SOCKS5",h,p,info.substringBefore(':').takeIf { info.isNotEmpty() } ?: "",info.substringAfter(':',"").takeIf { info.contains(':') } ?: "",source=s)
             } else {
                 val q=s.substringAfter('?', "")
                 val m=q.split('&').mapNotNull { part-> val a=part.split('=',limit=2); if(a.size==2) URLDecoder.decode(a[0],"UTF-8") to URLDecoder.decode(a[1],"UTF-8") else null }.toMap()
